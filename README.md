@@ -1,6 +1,27 @@
-# Detecting Drug Safety Signals in FDA Adverse Event Reports
+<!-- header:start -->
+<div align="center">
+
+<img src=".github/assets/banner.png" alt="Four drug safety metrics rank almost identically Scores 470 drug-outcome pairs from 15.0 million FDA adverse event reports with four statistics." width="100%">
+
+<br>
 
 [![CI](https://github.com/ChetanYarlagadda/pharmacovigilance-signals/actions/workflows/ci.yml/badge.svg)](https://github.com/ChetanYarlagadda/pharmacovigilance-signals/actions/workflows/ci.yml)
+![data: openFDA FAERS](https://img.shields.io/badge/data-openFDA_FAERS-1b1b1f?style=flat-square)
+![methods: PRR / ROR / IC / EBGM](https://img.shields.io/badge/methods-PRR_%2F_ROR_%2F_IC_%2F_EBGM-1b1b1f?style=flat-square)
+![language: Python](https://img.shields.io/badge/language-Python-1b1b1f?style=flat-square)
+![tests: pytest + CI](https://img.shields.io/badge/tests-pytest_%2B_CI-1b1b1f?style=flat-square)
+[![license: MIT](https://img.shields.io/badge/license-MIT-1b1b1f?style=flat-square)](LICENSE)
+
+**[Key findings](#key-findings)** · **[Results](#results)** · **[Method](#method)** · **[Reproduce](#reproduce)**
+
+</div>
+<!-- header:end -->
+
+## What this is
+
+Drug makers and regulators receive millions of unverified reports of side effects. This project tests four standard statistics that flag drug and side-effect pairs reported together unusually often, using 15.0 million FDA reports and two published lists of known reactions.
+
+The four methods rank pairs **almost identically**. What changes the result is the data: the reference list, the side effect, and **waves of reports driven by lawsuits and news**. Every query is cached with its URL.
 
 **Do the four standard disproportionality statistics (PRR, ROR, BCPNN IC and the Gamma-Poisson shrinker's EBGM)
 recover known adverse drug reactions from FDA's spontaneous reports, and what makes them fail?** This project builds
@@ -360,3 +381,9 @@ MethodEvaluation (Apache-2.0). Not medical advice.
   discovery. *Stat Methods Med Res* 2013;22:57-69.
 - Evans SJW, Waller PC, Davis S. Use of proportional reporting ratios (PRRs) for signal generation from spontaneous
   adverse drug reaction reports. *Pharmacoepidemiol Drug Saf* 2001;10:483-486.
+
+---
+
+<div align="center">
+<sub>Built by <a href="https://chetansaiyarlagadda.com">Chetan Sai Yarlagadda</a> · <a href="https://github.com/ChetanYarlagadda">more projects</a></sub>
+</div>
