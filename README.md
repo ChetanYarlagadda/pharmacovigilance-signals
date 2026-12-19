@@ -99,9 +99,9 @@ publicity, litigation and co-prescribed drugs distort the counts.
 
 <sub>Stratified bootstrap (2,000 resamples) for CIs and paired differences, Holm correction over the 10 comparisons
 per set ([`auc.csv`](reports/results/auc.csv), [`auc_tests.csv`](reports/results/auc_tests.csv)). The PRR and ROR
-lower bounds rank pairs identically here, so their ROC curves overlap. Diamonds in the figure: the same analysis
-with every term left unlisted by openFDA's 999-term cap counted at its maximum possible value (AUC lower by at
-most 0.010).</sub>
+lower bounds rank pairs almost identically here (Spearman above 0.999), so their ROC curves overlap. Diamonds in the
+figure: the same analysis with every term left unlisted by openFDA's 999-term cap counted at its maximum possible
+value (AUC lower by at most 0.010).</sub>
 
 Conventional signal rules on the pooled pairs ([`signal_thresholds.csv`](reports/results/signal_thresholds.csv)):
 
@@ -285,7 +285,8 @@ Every matched term is listed in [`drug_terms.csv`](reports/results/drug_terms.cs
 
 **Evaluation.** AUC is the Mann-Whitney probability that a positive control outscores a negative one; 95% CIs from a
 stratified bootstrap (2,000 resamples); paired bootstrap for differences between scores, Holm-adjusted within each
-reference set. Signal rules use their published thresholds.
+reference set. Signal rules use their published thresholds. A metric that is undefined on a subset (for example the
+OMOP rows of a `--quick` run, whose two outcomes have no OMOP pairs) is left empty, p-values included.
 
 **Counting check.** For 10 random drugs and 10 random drug-outcome pairs, the term-summed count was compared with an
 exact openFDA search total (`search=activesubstancename:"<drug>"`). Excluding estradiol (whose search also matches

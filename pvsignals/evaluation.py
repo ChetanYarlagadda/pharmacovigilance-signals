@@ -58,20 +58,36 @@ def auc_table(df: pd.DataFrame, scores: list[str], label: str = "ground_truth", 
 
 
 def holm(p: np.ndarray) -> np.ndarray:
-    """Holm step-down adjusted p-values."""
+    """Holm step-down adjusted p-values; NaN (no test was possible) stays NaN and does not count as a comparison."""
     p = np.asarray(p, dtype=float)
-    order = np.argsort(p)
-    adj = np.empty_like(p)
+    adj = np.full_like(p, np.nan)
+    valid = np.flatnonzero(~np.isnan(p))
     running = 0.0
-    for k, i in enumerate(order):
-        running = max(running, (p.size - k) * p[i])
+    for k, i in enumerate(valid[np.argsort(p[valid])]):
+        running = max(running, (valid.size - k) * p[i])
         adj[i] = min(1.0, running)
     return adj
 
 
+def bootstrap_p(boots: np.ndarray) -> float:
+    """Two-sided bootstrap p-value of a difference, between 1 / (number of resamples) and 1.
+
+    NaN if any resampled difference is undefined: NaN fails both comparisons with 0, so it would otherwise count as
+    evidence against the null. Differences of exactly 0 count on both sides, hence the cap at 1.
+    """
+    boots = np.asarray(boots, dtype=float)
+    if np.isnan(boots).any():
+        return float("nan")
+    p = 2 * min((boots <= 0).mean(), (boots >= 0).mean())
+    return float(np.clip(p, 1 / boots.size, 1.0))
+
+
 def paired_auc_tests(df: pd.DataFrame, comparisons: list[tuple[str, str]], label: str = "ground_truth",
                      n_boot: int = 2000, seed: int = 1) -> pd.DataFrame:
-    """Paired bootstrap of AUC differences (same resamples for both scores), two-sided p, Holm-adjusted."""
+    """Paired bootstrap of AUC differences (same resamples for both scores), two-sided p, Holm-adjusted.
+
+    Comparisons with an undefined AUC (no positives, no negatives or a missing score) get NaN, not a p-value.
+    """
     y = df[label].to_numpy().astype(bool)
     idx = _boot_indices(y, n_boot, seed)
     rows = []
@@ -79,22 +95,23 @@ def paired_auc_tests(df: pd.DataFrame, comparisons: list[tuple[str, str]], label
         x1, x2 = df[s1].to_numpy(dtype=float), df[s2].to_numpy(dtype=float)
         diff = auc(y, x1) - auc(y, x2)
         boots = np.array([auc(y[i], x1[i]) - auc(y[i], x2[i]) for i in idx])
-        p = 2 * min((boots <= 0).mean(), (boots >= 0).mean())
         rows.append({"score_1": s1, "score_2": s2, "auc_diff": diff, "ci_low": np.percentile(boots, 2.5),
-                     "ci_high": np.percentile(boots, 97.5), "p": max(p, 1 / n_boot)})
+                     "ci_high": np.percentile(boots, 97.5), "p": bootstrap_p(boots)})
     out = pd.DataFrame(rows)
     out["p_holm"] = holm(out["p"].to_numpy())
     return out
 
 
 def threshold_table(df: pd.DataFrame, label: str = "ground_truth") -> pd.DataFrame:
-    """Sensitivity, specificity and PPV of each conventional signal rule."""
+    """Sensitivity, specificity and PPV of each conventional signal rule (NaN where the denominator is 0)."""
     y = df[label].to_numpy().astype(bool)
+    n_pos, n_neg = int(y.sum()), int((~y).sum())
     rows = []
     for name, rule in SIGNAL_RULES.items():
         flag = rule(df).fillna(False).to_numpy().astype(bool)
         tp, fp = int((flag & y).sum()), int((flag & ~y).sum())
-        rows.append({"rule": name, "flagged": int(flag.sum()), "true_pos": tp, "false_pos": fp,
-                     "sensitivity": tp / max(y.sum(), 1), "specificity": 1 - fp / max((~y).sum(), 1),
-                     "ppv": tp / max(flag.sum(), 1)})
+        rows.append({"rule": name, "flagged": tp + fp, "true_pos": tp, "false_pos": fp,
+                     "sensitivity": tp / n_pos if n_pos else np.nan,
+                     "specificity": 1 - fp / n_neg if n_neg else np.nan,
+                     "ppv": tp / (tp + fp) if tp + fp else np.nan})
     return pd.DataFrame(rows)
